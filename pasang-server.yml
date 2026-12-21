@@ -1,0 +1,24 @@
+# Memasang server (Supabase Edge Function "api") secara otomatis.
+# Berjalan setiap kali berkas server diubah di GitHub, atau saat tombol "Run workflow" ditekan.
+# Membutuhkan dua "Secret" di GitHub (lihat panduan): SUPABASE_ACCESS_TOKEN dan SUPABASE_PROJECT_ID.
+name: Pasang server (Supabase)
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/**', 'supabase/config.toml']
+  workflow_dispatch:
+
+jobs:
+  pasang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Pasang function api
+        run: supabase functions deploy api --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}

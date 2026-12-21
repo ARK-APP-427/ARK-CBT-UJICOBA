@@ -1,0 +1,5 @@
+# Pengaturan proyek Supabase (tidak perlu diubah).
+project_id = "cbt-ark"
+
+[functions.api]
+verify_jwt = false
