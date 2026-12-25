@@ -5,12 +5,12 @@
  *  File ini DIHASILKAN oleh build_supabase.py. Jangan diedit tangan:
  *  ubah Code.gs / src/runtime.ts lalu jalankan ulang build.
  * ============================================================================ */
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 
-const SCHEMA = [{"sheet": "Master_Soal", "table": "master_soal", "cols": ["ID_Soal", "Nomor_Soal", "Jenis_Soal", "Teks_Stimulus", "Gambar_Stimulus_URL", "Teks_Soal", "Gambar_Soal_URL", "Pilihan_A", "Pilihan_B", "Pilihan_C", "Pilihan_D", "Pilihan_Benar", "Pilihan_Salah", "Kunci_Jawaban", "Pembahasan", "Bobot", "Mata_Pelajaran", "Kelas", "Jenis_Ujian", "Materi", "Pilihan_E", "Level_Kognitif"], "text": "all"}, {"sheet": "Master_Murid", "table": "master_murid", "cols": ["Nama_Murid", "Kelas", "Token_Akses"], "text": [1, 2, 3]}, {"sheet": "Hasil_Ujian", "table": "hasil_ujian", "cols": ["Timestamp", "Nama_Murid", "Kelas", "Nilai_Akhir", "Total_Benar", "Total_Salah", "Soal_Salah_Nomor", "Pelanggaran_Tab", "Detail_Jawaban_JSON", "Mata_Pelajaran", "Ujian_Key", "Materi", "Judul_Ujian"], "text": [1, 2, 3, 7, 9, 10, 11, 12, 13], "light": [8]}, {"sheet": "Pengaturan", "table": "pengaturan", "cols": ["Kunci", "Nilai"], "text": [1, 2]}, {"sheet": "Data_Guru", "table": "data_guru", "cols": ["ID_Guru", "Nama_Guru", "Mata_Pelajaran", "Kelas", "Password_Hash", "Username"], "text": [1, 2, 3, 4, 5, 6]}, {"sheet": "Bank_Soal_Tersimpan", "table": "bank_soal_tersimpan", "cols": ["ID_Arsip", "Waktu_Arsip", "Keterangan", "ID_Soal", "Nomor_Soal", "Jenis_Soal", "Teks_Stimulus", "Gambar_Stimulus_URL", "Teks_Soal", "Gambar_Soal_URL", "Pilihan_A", "Pilihan_B", "Pilihan_C", "Pilihan_D", "Pilihan_Benar", "Pilihan_Salah", "Kunci_Jawaban", "Pembahasan", "Bobot", "Mata_Pelajaran", "Kelas", "Jenis_Ujian", "Materi", "Pilihan_E", "Level_Kognitif"], "text": "all"}, {"sheet": "Jadwal_Ujian", "table": "jadwal_ujian", "cols": ["Mata_Pelajaran", "Kelas", "Fase", "Judul_Ujian", "Durasi_Menit", "Batasi_Jadwal", "Waktu_Mulai", "Waktu_Selesai", "Tampilkan_Nilai", "Tampilkan_Pembahasan", "Acak_Soal", "Acak_Jawaban", "Batas_Pelanggaran", "Aktif", "Materi", "Jenis_Ujian", "Nilai_Minimum", "Bentuk_Ujian", "Pin_Setiap", "PIN_Proktor", "Kamera", "Proteksi", "Token_Mulai"], "text": [2, 3, 4, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]}];
-const ALLOWED = ["addStudentsBatch", "arsipkanBank", "changeAdminPassword", "changeMyPassword", "changeMyUsername", "deleteAllQuestions", "deleteGuru", "deleteQuestion", "deleteQuestions", "deleteResult", "deleteResults", "deleteStudent", "generateBlankStudentsAdmin", "generateQuestionsAI", "getAiModels", "getAiStatus", "getArsipIsi", "getBankScopes", "getEssayKoreksi", "getExamResultsForAdmin", "getGuruMode", "getItemAnalysis", "getKertasData", "getKertasList", "getLaporanMurid", "getMyAccess", "getNaskahSoal", "getPublicInfo", "getQuestionsForAdmin", "getQuestionsForStudent", "getSettingsForAdmin", "getSisaWaktu", "getStudentPhotos", "getStudentsForAdmin", "getUjianList", "hapusArsipSoal", "hapusSoalArsip", "newStartToken", "pakaiArsipSoal", "prosesKertas", "resetUjianBaru", "rtcAnswer", "rtcBye", "rtcList", "rtcOffer", "rtcPoll", "salinSoalBank", "saveEssayScores", "saveGeminiKey", "saveGuru", "saveGuruMulti", "saveLogo", "saveMapelList", "saveMyPhoto", "saveSettings", "saveSingleQuestion", "saveStudentPhoto", "setGuruPassword", "setStudentRooms", "submitStudentExam", "testGeminiKey", "updateStudentName", "uploadImage", "uploadQuestionsBulk", "verifyAdminLogin", "verifyLogin", "verifyPinProktor", "verifyStudentLogin"];
-const LOCKS = {"addStudentsBatch": "global", "changeMyPassword": "global", "changeMyUsername": "global", "deleteAllQuestions": "global", "deleteGuru": "global", "deleteQuestions": "global", "deleteResults": "global", "generateBlankStudentsAdmin": "global", "newStartToken": "global", "pakaiArsipSoal": "global", "prosesKertas": "global", "rtcAnswer": "global", "rtcBye": "global", "rtcOffer": "student", "salinSoalBank": "global", "saveEssayScores": "global", "saveGuru": "global", "saveGuruMulti": "global", "saveSettings": "global", "saveSingleQuestion": "global", "setStudentRooms": "global", "submitStudentExam": "student", "uploadQuestionsBulk": "global"};
+const SCHEMA = [{"sheet": "Master_Soal", "table": "master_soal", "cols": ["ID_Soal", "Nomor_Soal", "Jenis_Soal", "Teks_Stimulus", "Gambar_Stimulus_URL", "Teks_Soal", "Gambar_Soal_URL", "Pilihan_A", "Pilihan_B", "Pilihan_C", "Pilihan_D", "Pilihan_Benar", "Pilihan_Salah", "Kunci_Jawaban", "Pembahasan", "Bobot", "Mata_Pelajaran", "Kelas", "Jenis_Ujian", "Materi", "Pilihan_E", "Level_Kognitif"], "text": "all"}, {"sheet": "Master_Murid", "table": "master_murid", "cols": ["Nama_Murid", "Kelas", "Token_Akses", "Foto", "Ruang", "Username"], "text": [1, 2, 3, 4, 5, 6]}, {"sheet": "Hasil_Ujian", "table": "hasil_ujian", "cols": ["Timestamp", "Nama_Murid", "Kelas", "Nilai_Akhir", "Total_Benar", "Total_Salah", "Soal_Salah_Nomor", "Pelanggaran_Tab", "Detail_Jawaban_JSON", "Mata_Pelajaran", "Ujian_Key", "Materi", "Judul_Ujian"], "text": [1, 2, 3, 7, 9, 10, 11, 12, 13], "light": [8]}, {"sheet": "Pengaturan", "table": "pengaturan", "cols": ["Kunci", "Nilai"], "text": [1, 2]}, {"sheet": "Data_Guru", "table": "data_guru", "cols": ["ID_Guru", "Nama_Guru", "Mata_Pelajaran", "Kelas", "Password_Hash", "Username"], "text": [1, 2, 3, 4, 5, 6]}, {"sheet": "Bank_Soal_Tersimpan", "table": "bank_soal_tersimpan", "cols": ["ID_Arsip", "Waktu_Arsip", "Keterangan", "ID_Soal", "Nomor_Soal", "Jenis_Soal", "Teks_Stimulus", "Gambar_Stimulus_URL", "Teks_Soal", "Gambar_Soal_URL", "Pilihan_A", "Pilihan_B", "Pilihan_C", "Pilihan_D", "Pilihan_Benar", "Pilihan_Salah", "Kunci_Jawaban", "Pembahasan", "Bobot", "Mata_Pelajaran", "Kelas", "Jenis_Ujian", "Materi", "Pilihan_E", "Level_Kognitif"], "text": "all"}, {"sheet": "Jadwal_Ujian", "table": "jadwal_ujian", "cols": ["Mata_Pelajaran", "Kelas", "Fase", "Judul_Ujian", "Durasi_Menit", "Batasi_Jadwal", "Waktu_Mulai", "Waktu_Selesai", "Tampilkan_Nilai", "Tampilkan_Pembahasan", "Acak_Soal", "Acak_Jawaban", "Batas_Pelanggaran", "Aktif", "Materi", "Jenis_Ujian", "Nilai_Minimum", "Bentuk_Ujian", "Pin_Setiap", "PIN_Proktor", "Kamera", "Proteksi", "Token_Mulai"], "text": [2, 3, 4, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]}];
+const ALLOWED = ["addStudentsBatch", "arsipkanBank", "changeAdminPassword", "changeMyPassword", "changeMyUsername", "deleteAllQuestions", "deleteExam", "deleteGuru", "deleteQuestion", "deleteQuestions", "deleteResult", "deleteResults", "deleteStudent", "deleteStudents", "generateBlankStudentsAdmin", "generateQuestionsAI", "getAiModels", "getAiStatus", "getArsipIsi", "getBankScopes", "getEssayKoreksi", "getExamResultsForAdmin", "getGuruKelasAturan", "getGuruList", "getGuruMode", "getItemAnalysis", "getKertasData", "getKertasList", "getLaporanMurid", "getMyAccess", "getNaskahSoal", "getPublicInfo", "getQuestionsForAdmin", "getQuestionsForStudent", "getSettingsForAdmin", "getSisaWaktu", "getStudentPhotos", "getStudentsForAdmin", "getUjianList", "hapusArsipSoal", "hapusSoalArsip", "listArsipSoal", "newStartToken", "pakaiArsipSoal", "prosesKertas", "resetUjianBaru", "rtcAnswer", "rtcBye", "rtcList", "rtcOffer", "rtcPoll", "salinSoalBank", "saveEssayScores", "saveGeminiKey", "saveGuru", "saveGuruKelasAturan", "saveGuruMulti", "saveLogo", "saveMapelList", "saveMyPhoto", "saveSettings", "saveSingleQuestion", "saveStudentPhoto", "setGuruPassword", "setStudentRooms", "submitStudentExam", "testGeminiKey", "updateStudentName", "uploadImage", "uploadQuestionsBulk", "verifyAdminLogin", "verifyLogin", "verifyPinProktor", "verifyStudentLogin"];
+const LOCKS = {"addStudentsBatch": "global", "changeMyPassword": "global", "changeMyUsername": "global", "deleteAllQuestions": "global", "deleteGuru": "global", "deleteQuestions": "global", "deleteResults": "global", "deleteStudents": "global", "generateBlankStudentsAdmin": "global", "newStartToken": "global", "pakaiArsipSoal": "global", "prosesKertas": "global", "rtcAnswer": "global", "rtcBye": "global", "rtcOffer": "student", "salinSoalBank": "global", "saveEssayScores": "global", "saveGuru": "global", "saveGuruKelasAturan": "global", "saveGuruMulti": "global", "saveSettings": "global", "saveSingleQuestion": "global", "setStudentRooms": "global", "submitStudentExam": "student", "uploadQuestionsBulk": "global"};
 const HOT = ["verifyStudentLogin", "getQuestionsForStudent", "getSisaWaktu", "submitStudentExam"];
 const TZ = 'Asia/Jakarta';
 const ALLOWED_SET = {}; ALLOWED.forEach(function (n) { ALLOWED_SET[n] = true; });
@@ -233,19 +233,19 @@ function makeGas(L, W, env) {
     if (img && img.partial && img.hintKey !== key) need({ t: 'sheet', name: name, hint: null, forceFull: true });
     W.hint[name] = key;
   };
-  const __imgUrl = function (id) { return env.supabaseUrl + '/storage/v1/object/public/gambar/' + encodeURIComponent(id); };
+  const __imgUrl = function (id) { return env.supabaseUrl + '/storage/v1/object/public/gambar/' + encodeURIComponent(L.tn) + '/' + encodeURIComponent(id); };
   return { SpreadsheetApp, PropertiesService, CacheService, LockService, Utilities, UrlFetchApp, DriveApp, Logger, Session, __hint, __imgUrl };
 }
 
 /* ----------------------------- memuat sumber daya ----------------------------- */
-function newLoaded() { return { sheets: {}, props: { base: false, all: false, map: new Map() }, cache: new Map(), fetches: [] }; }
+function newLoaded(tn) { return { tn: tn, sheets: {}, props: { base: false, all: false, map: new Map() }, cache: new Map(), fetches: [] }; }
 function newWork() { return { tables: {}, pOv: new Map(), pOps: new Map(), cOv: new Map(), cOps: new Map(), needs: [], hint: {}, fetchN: 0, uploads: [] }; }
 const LEARN = new Map();   // fn -> sumber daya yang dulu dibutuhkan (dimuat di depan agar tidak perlu ulang)
 
-async function loadSheet(ex, def, mode, hint, light) {
+async function loadSheet(ex, def, mode, hint, light, tn) {
   const cols = def.cols.map(function (c, i) { return (mode === 'light' && def.light && def.light.indexOf(i) >= 0) ? 'null as ' + q(c) : q(c); });
-  let where = '', params = [];
-  if (mode === 'soal' && hint) { where = ' where regexp_replace(lower("Mata_Pelajaran"), \'\\s\', \'\', \'g\') = $1'; params = [hint]; }
+  let where = ' where "sekolah" = $1', params = [tn];
+  if (mode === 'soal' && hint) { where += ' and regexp_replace(lower("Mata_Pelajaran"), \'\\s\', \'\', \'g\') = $2'; params = [tn, hint]; }
   const rows = await ex('select rn::int as _rn, ' + cols.join(', ') + ' from ' + q(def.table) + where + ' order by rn', params);
   const img = { rows: [], ids: [], partial: mode !== 'full', light: mode === 'light', hintKey: mode === 'soal' ? hint : undefined };
   rows.forEach(function (r) {
@@ -260,18 +260,18 @@ async function loadNeed(ex, L, n, fn) {
     let mode = 'full';
     if (!n.forceFull && hot && def.light) mode = 'light';
     if (!n.forceFull && hot && def.table === 'master_soal' && n.hint) mode = 'soal';
-    L.sheets[n.name] = await loadSheet(ex, def, mode, n.hint, mode === 'light');
+    L.sheets[n.name] = await loadSheet(ex, def, mode, n.hint, mode === 'light', L.tn);
   } else if (n.t === 'propsBase') {
-    const r = await ex("select key, value from kv_props where key not like 'START\\_%'", []);
+    const r = await ex("select key, value from kv_props where sekolah = $1 and key not like 'START\\_%'", [L.tn]);
     r.forEach(function (x) { L.props.map.set(x.key, x.value); }); L.props.base = true;
   } else if (n.t === 'propsAll') {
-    const r = await ex('select key, value from kv_props', []);
+    const r = await ex('select key, value from kv_props where sekolah = $1', [L.tn]);
     L.props.map.clear(); r.forEach(function (x) { L.props.map.set(x.key, x.value); }); L.props.all = true; L.props.base = true;
   } else if (n.t === 'prop') {
-    const r = await ex('select value from kv_props where key = $1', [n.k]);
+    const r = await ex('select value from kv_props where sekolah = $1 and key = $2', [L.tn, n.k]);
     L.props.map.set(n.k, r.length ? r[0].value : null);
   } else if (n.t === 'cache') {
-    const r = await ex('select value from kv_cache where key = $1 and expires_at > now()', [n.k]);
+    const r = await ex('select value from kv_cache where sekolah = $1 and key = $2 and expires_at > now()', [L.tn, n.k]);
     L.cache.set(n.k, r.length ? r[0].value : null);
   } else if (n.t === 'fetch') {
     const o = n.opts || {}, headers = Object.assign({}, o.headers || {});
@@ -285,7 +285,7 @@ async function loadNeed(ex, L, n, fn) {
 function needSig(n) { return JSON.stringify(n.t === 'sheet' ? [n.t, n.name, n.forceFull ? 1 : 0, n.hint] : n.t === 'fetch' ? [n.t, n.i] : [n.t, n.k]); }
 
 /* ----------------------------------- flush ----------------------------------- */
-async function flushTable(ex, T) {
+async function flushTable(ex, T, tn) {
   const def = T.def, tb = q(def.table), cols = def.cols;
   const upd = T.rows.filter(function (r) { return r.id !== null && r.dirty; });
   const fresh = T.rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return x.r.id === null; });
@@ -293,34 +293,35 @@ async function flushTable(ex, T) {
   if (T.light && (upd.length || T.deleted.length)) throw new Error('Mode cepat hanya boleh menambah baris.');
   for (const c of T.copies) {
     const cl = cols.map(q).join(', ');
-    await ex('insert into arsip_hasil (arsip, rn, ' + cl + ') select $1, rn, ' + cl + ' from hasil_ujian', [c.nama]);
+    await ex('insert into arsip_hasil (sekolah, arsip, rn, ' + cl + ') select $1, $2, rn, ' + cl + ' from hasil_ujian where sekolah = $1', [tn, c.nama]);
   }
   for (const r of upd) {
     const keys = Object.keys(r.dirty).map(Number), sets = [], ps = [];
     keys.forEach(function (k) { ps.push(toDb(r.v[k])); sets.push(q(cols[k]) + ' = $' + ps.length); });
-    ps.push(r.id);
-    await ex('update ' + tb + ' set ' + sets.join(', ') + ' where rn = $' + ps.length, ps);
+    ps.push(r.id); ps.push(tn);
+    await ex('update ' + tb + ' set ' + sets.join(', ') + ' where rn = $' + (ps.length - 1) + ' and sekolah = $' + ps.length, ps);
   }
-  if (T.deleted.length) await ex('delete from ' + tb + ' where rn = any($1::int[])', ['{' + T.deleted.join(',') + '}']);
+  if (T.deleted.length) await ex('delete from ' + tb + ' where sekolah = $1 and rn = any($2::int[])', [tn, '{' + T.deleted.join(',') + '}']);
   if (!T.partial && (T.deleted.length || fresh.length)) {   // rapikan nomor baris agar rapat 2..n
     const pairs = [];
     T.rows.forEach(function (r, i) { if (r.id !== null && r.id !== i + 2) pairs.push([r.id, i + 2]); });
     for (let s = 0; s < pairs.length; s += 800) {
       const ch = pairs.slice(s, s + 800), ps = [];
       ch.forEach(function (p) { ps.push(p[0], p[1]); });
+      ps.push(tn);
       const vv = ch.map(function (p, k) { return '($' + (2 * k + 1) + '::int, $' + (2 * k + 2) + '::int)'; });
-      await ex('update ' + tb + ' t set rn = v.n from (values ' + vv.join(', ') + ') v(o, n) where t.rn = v.o', ps);
+      await ex('update ' + tb + ' t set rn = v.n from (values ' + vv.join(', ') + ') v(o, n) where t.rn = v.o and t.sekolah = $' + ps.length, ps);
     }
   }
   if (fresh.length) {
-    await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:append:' + def.table]);
-    const mx = await ex('select coalesce(max(rn), 1)::int as m from ' + tb, []);
+    await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:append:' + tn + ':' + def.table]);
+    const mx = await ex('select coalesce(max(rn), 1)::int as m from ' + tb + ' where sekolah = $1', [tn]);
     let base = Number(mx[0].m);
-    const cl = ['rn'].concat(cols.map(q)).join(', ');
+    const cl = ['sekolah', 'rn'].concat(cols.map(q)).join(', ');
     for (let s = 0; s < fresh.length; s += 200) {
       const ch = fresh.slice(s, s + 200), ps = [], vv = [];
       ch.forEach(function (x) {
-        const ph = []; ps.push(++base); ph.push('$' + ps.length + '::int');
+        const ph = []; ps.push(tn); ph.push('$' + ps.length); ps.push(++base); ph.push('$' + ps.length + '::int');
         x.r.v.forEach(function (v) { ps.push(toDb(v)); ph.push('$' + ps.length); });
         vv.push('(' + ph.join(', ') + ')');
       });
@@ -328,22 +329,22 @@ async function flushTable(ex, T) {
     }
   }
 }
-async function flushAll(ex, W) {
+async function flushAll(ex, W, tn) {
   for (const [k, v] of W.pOps) {
-    if (v == null) await ex('delete from kv_props where key = $1', [k]);
-    else await ex('insert into kv_props (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value', [k, v]);
+    if (v == null) await ex('delete from kv_props where sekolah = $1 and key = $2', [tn, k]);
+    else await ex('insert into kv_props (sekolah, key, value) values ($1, $2, $3) on conflict (sekolah, key) do update set value = excluded.value', [tn, k, v]);
   }
   for (const [k, o] of W.cOps) {
-    if (o == null) await ex('delete from kv_cache where key = $1', [k]);
-    else await ex("insert into kv_cache (key, value, expires_at) values ($1, $2, now() + ($3 || ' seconds')::interval) on conflict (key) do update set value = excluded.value, expires_at = excluded.expires_at", [k, o.v, String(o.ttl)]);
+    if (o == null) await ex('delete from kv_cache where sekolah = $1 and key = $2', [tn, k]);
+    else await ex("insert into kv_cache (sekolah, key, value, expires_at) values ($1, $2, $3, now() + ($4 || ' seconds')::interval) on conflict (sekolah, key) do update set value = excluded.value, expires_at = excluded.expires_at", [tn, k, o.v, String(o.ttl)]);
   }
   if (W.cOps.size && Math.random() < 0.02) await ex('delete from kv_cache where expires_at < now()', []);
-  for (const name of Object.keys(W.tables)) await flushTable(ex, W.tables[name]);
+  for (const name of Object.keys(W.tables)) await flushTable(ex, W.tables[name], tn);
 }
 
 /* --------------------------------- eksekusi --------------------------------- */
-async function execute(ex, fn, args, env) {
-  const L = newLoaded(), learned = LEARN.get(fn);
+async function execute(ex, fn, args, env, tn) {
+  const L = newLoaded(tn), learned = LEARN.get(fn);
   if (learned) { for (const n of learned.values()) await loadNeed(ex, L, n, fn); }
   const seen = {};
   for (let pass = 0; pass < 80; pass++) {
@@ -364,29 +365,30 @@ async function execute(ex, fn, args, env) {
       continue;
     }
     if (threw) throw error;
-    for (const u of W.uploads) await env.upload(u);
-    await flushAll(ex, W);
+    for (const u of W.uploads) await env.upload(u, tn);
+    await flushAll(ex, W, tn);
     return result === undefined ? null : JSON.parse(JSON.stringify(result));
   }
   throw new Error('Terlalu banyak pengulangan pemuatan data.');
 }
 
-export async function handle(fn, args, deps, internal) {
+export async function handle(fn, args, deps, internal, tn) {
   if (!internal && !Object.prototype.hasOwnProperty.call(ALLOWED_SET, fn)) throw new Error('Fungsi tidak dikenal: ' + fn);
+  if (!/^[a-z0-9-]{2,30}$/.test(String(tn || ''))) throw new Error('Kode sekolah tidak valid.');
   args = Array.isArray(args) ? args : [];
   const cls = internal ? 'global' : (LOCKS[fn] || 'none'), env = deps.env;
   if (cls === 'none') {
-    return await execute(function (t, p) { return deps.ex(t, p); }, fn, args, env);
+    return await execute(function (t, p) { return deps.ex(t, p); }, fn, args, env, tn);
   }
   return await deps.tx(async function (ex) {
     await ex("set local lock_timeout = '40s'", []);
     if (cls === 'student') {
-      await ex('select pg_advisory_xact_lock_shared(hashtext($1))', ['cbt:global']);
-      await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:s:' + loginKeyJs(args[0])]);
+      await ex('select pg_advisory_xact_lock_shared(hashtext($1))', ['cbt:global:' + tn]);
+      await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:s:' + tn + ':' + loginKeyJs(args[0])]);
     } else {
-      await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:global']);
+      await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:global:' + tn]);
     }
-    return await execute(ex, fn, args, env);
+    return await execute(ex, fn, args, env, tn);
   });
 }
 
@@ -395,24 +397,26 @@ async function importData(b, deps) {
   const key = deps.env.migrasiKunci;
   if (!key || String(b.kunci || '') !== key) throw new Error('Kunci migrasi salah atau fitur impor belum diaktifkan.');
   const rows = Array.isArray(b.rows) ? b.rows : [];
+  const tn = String(b.sekolah || '');
+  if (!(await sekolahInfo(deps, tn))) throw new Error('Kode sekolah tidak ditemukan.');
   return await deps.tx(async function (ex) {
-    await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:global']);
+    await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:global:' + tn]);
     if (b.sheet === '__props') {
-      if (b.reset) await ex('delete from kv_props', []);
-      for (const r of rows) await ex('insert into kv_props (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value', [String(r[0]), r[1] == null ? '' : String(r[1])]);
+      if (b.reset) await ex('delete from kv_props where sekolah = $1', [tn]);
+      for (const r of rows) await ex('insert into kv_props (sekolah, key, value) values ($1, $2, $3) on conflict (sekolah, key) do update set value = excluded.value', [tn, String(r[0]), r[1] == null ? '' : String(r[1])]);
       return { ok: true, n: rows.length };
     }
     const def = BY_SHEET[b.sheet];
     if (!def) throw new Error('Sheet tidak dikenal: ' + b.sheet);
     const tb = q(def.table);
-    if (b.reset) await ex('delete from ' + tb, []);
-    await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:append:' + def.table]);
-    let base = Number((await ex('select coalesce(max(rn), 1)::int as m from ' + tb, []))[0].m);
-    const cl = ['rn'].concat(def.cols.map(q)).join(', ');
+    if (b.reset) await ex('delete from ' + tb + ' where sekolah = $1', [tn]);
+    await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:append:' + tn + ':' + def.table]);
+    let base = Number((await ex('select coalesce(max(rn), 1)::int as m from ' + tb + ' where sekolah = $1', [tn]))[0].m);
+    const cl = ['sekolah', 'rn'].concat(def.cols.map(q)).join(', ');
     for (let s = 0; s < rows.length; s += 100) {
       const ch = rows.slice(s, s + 100), ps = [], vv = [];
       ch.forEach(function (r) {
-        const ph = []; ps.push(++base); ph.push('$' + ps.length + '::int');
+        const ph = []; ps.push(tn); ph.push('$' + ps.length); ps.push(++base); ph.push('$' + ps.length + '::int');
         def.cols.forEach(function (c, i) { ps.push(r[i] == null || r[i] === '' ? null : String(r[i])); ph.push('$' + ps.length); });
         vv.push('(' + ph.join(', ') + ')');
       });
@@ -426,6 +430,182 @@ async function importData(b, deps) {
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Max-Age': '86400' };
 const json = function (o, st) { return new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, CORS) }); };
 
+/* ------------------------- multi-sekolah: daftar sekolah ------------------------- */
+const SEKOLAH_MEMO = new Map();   // kode -> {t, v}; dipakai 20 detik agar tidak menanyai database di tiap permintaan
+async function sekolahInfo(deps, kode) {
+  kode = String(kode || '').toLowerCase();
+  if (!/^[a-z0-9-]{2,30}$/.test(kode)) return null;
+  const m = SEKOLAH_MEMO.get(kode);
+  if (m && Date.now() - m.t < 20000) return m.v;
+  const r = await deps.ex('select kode, nama, aktif from sekolah where kode = $1', [kode]);
+  const v = r.length && r[0].aktif ? { kode: r[0].kode, nama: r[0].nama } : null;
+  SEKOLAH_MEMO.set(kode, { t: Date.now(), v: v });
+  return v;
+}
+/* ---- sekolah dikenali dari username: huruf jenjang (C SD, D SMP, E SMA, F SMK) + NPSN 8 digit ---- */
+const JENJANG_HURUF = { C: 'SD', D: 'SMP', E: 'SMA', F: 'SMK' };
+const HURUF_JENJANG = { SD: 'C', SMP: 'D', SMA: 'E', SMK: 'F' };
+const RE_ADMIN = /^([cdef])(\d{8})$/i, RE_GURU = /^([cdef])(\d{8})(\d{4})$/i, RE_MURID = /^([cdef])(\d{8})(\d{5})$/i;
+const PREFIX_MEMO = new Map();   // "D20103622" -> {t, v}
+async function sekolahByPrefix(deps, pre) {
+  pre = String(pre || '').toUpperCase();
+  const m = PREFIX_MEMO.get(pre);
+  if (m && Date.now() - m.t < 20000) return m.v;
+  const r = await deps.ex('select kode, nama from sekolah where npsn = $1 and jenjang = $2 and aktif', [pre.slice(1), JENJANG_HURUF[pre[0]] || '']);
+  const v = r.length ? { kode: r[0].kode, nama: r[0].nama } : null;
+  PREFIX_MEMO.set(pre, { t: Date.now(), v: v });
+  return v;
+}
+const STUDENT_FNS = { verifyStudentLogin: 1, getQuestionsForStudent: 1, getSisaWaktu: 1, submitStudentExam: 1, verifyPinProktor: 1, rtcOffer: 1 };
+const PUBLIC_FNS = { getPublicInfo: 1, getGuruMode: 1 };
+const RES_MEMO = new Map();   // hasil penentuan sekolah murid (username / nama+token), 2 menit
+const SALAH_MURID = 'Username atau password tidak cocok. Periksa kembali kartu peserta Anda.';
+const tokNorm = function (t) { return String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+/** Menentukan sekolah (tn) dan argumen asli dari permintaan. Mengembalikan {tn, args} atau {early: nilai} atau melempar kesalahan. */
+async function routeRequest(fn, args, hint, deps) {
+  args = Array.isArray(args) ? args.slice() : [];
+  if (hint) { const h = await resolveHint(hint, deps); if (h && PUBLIC_FNS[fn]) return { tn: h.kode, args: args }; }
+  if (PUBLIC_FNS[fn]) return { early: fn === 'getGuruMode' ? { ok: true, terdaftar: true } : { ok: true, settings: { NamaSekolah: '', MataPelajaran: '' }, ujian: [], multi: true } };
+  if (STUDENT_FNS[fn]) {
+    const id = String(args[0] == null ? '' : args[0]).trim(), tok = args[1];
+    const ck = fn + '|' + id.toLowerCase() + '|' + tokNorm(tok);
+    const mm = RES_MEMO.get(ck);
+    if (mm && Date.now() - mm.t < 120000) { args[0] = mm.nama; return { tn: mm.tn, args: args }; }
+    const mu = RE_MURID.exec(id);
+    if (mu) {
+      const sk = await sekolahByPrefix(deps, (mu[1] + mu[2]).toUpperCase());
+      if (!sk) return { early: { ok: false, message: SALAH_MURID } };
+      const r = await deps.ex('select "Nama_Murid" as nm, "Token_Akses" as tk from master_murid where sekolah = $1 and rn >= 2 and lower("Username") = $2 limit 1', [sk.kode, id.toLowerCase()]);
+      if (!r.length || tokNorm(r[0].tk) !== tokNorm(tok)) return { early: { ok: false, message: SALAH_MURID } };
+      RES_MEMO.set(ck, { t: Date.now(), tn: sk.kode, nama: r[0].nm });
+      args[0] = r[0].nm;
+      return { tn: sk.kode, args: args };
+    }
+    // cara lama: nama lengkap + token (sekolah dicari dari token yang cocok dengan nama)
+    const tn0 = tokNorm(tok);
+    if (tn0.length >= 3 && loginKeyJs(id)) {
+      const r = await deps.ex('select m.sekolah as s, m."Nama_Murid" as n from master_murid m join sekolah k on k.kode = m.sekolah and k.aktif where m.rn >= 2 and regexp_replace(lower(m."Token_Akses"), \'[^a-z0-9]\', \'\', \'g\') = $1 limit 50', [tn0]);
+      const ok = r.filter(function (x) { return loginKeyJs(x.n) === loginKeyJs(id); });
+      const sek = {}; ok.forEach(function (x) { sek[x.s] = x.n; });
+      const ks = Object.keys(sek);
+      if (ks.length === 1) { RES_MEMO.set(ck, { t: Date.now(), tn: ks[0], nama: sek[ks[0]] }); args[0] = sek[ks[0]]; return { tn: ks[0], args: args }; }
+      if (ks.length > 1) return { early: { ok: false, message: 'Nama dan token ini terdaftar di lebih dari satu sekolah. Masuk memakai Username dan Password dari kartu peserta.' } };
+    }
+    return { early: { ok: false, message: SALAH_MURID } };
+  }
+  if (fn === 'rtcPoll' || fn === 'rtcBye') {
+    const sid = String(args[0] || '');
+    const r = /^[A-Za-z0-9_-]{6,64}$/.test(sid) ? await deps.ex("select sekolah from kv_cache where key = $1 and expires_at > now() limit 1", ['rtcs:' + sid]) : [];
+    if (!r.length) return { early: fn === 'rtcPoll' ? { ok: false, gone: true } : { ok: true } };
+    return { tn: r[0].sekolah, args: args };
+  }
+  const cred = String(args[0] == null ? '' : args[0]), p = cred.split('\u0001'), usr = String(p[0] || '').trim();
+  const isLogin = fn === 'verifyAdminLogin' || fn === 'verifyLogin';
+  const bad = function () { if (isLogin) return { early: { ok: false, message: 'Username tidak dikenali. Periksa kembali username Anda.' } }; throw new Error('Sesi tidak valid. Silakan login ulang.'); };
+  const ma = RE_ADMIN.exec(usr), mg = RE_GURU.exec(usr);
+  if (!ma && !mg) return bad();
+  const sk = await sekolahByPrefix(deps, ((ma || mg)[1] + (ma || mg)[2]).toUpperCase());
+  if (!sk) return bad();
+  if (ma) args[0] = p.slice(1).join('\u0001');   // admin: hanya password yang diteruskan ke logika aplikasi
+  return { tn: sk.kode, args: args };
+}
+async function resolveHint(hint, deps) {   // ?s= opsional (kode sekolah atau awalan username) hanya untuk tampilan nama sekolah
+  hint = String(hint || '').trim();
+  const m = RE_ADMIN.exec(hint);
+  if (m) return await sekolahByPrefix(deps, (m[1] + m[2]).toUpperCase());
+  return await sekolahInfo(deps, hint);
+}
+function hashPwJs(pw) { return createHash('sha256').update('cbt-ark|' + String(pw), 'utf8').digest('hex'); }   // sama dengan hashPw_ di Code.gs
+function sameStr(a, b) { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && timingSafeEqual(a, b); }
+let SUPER_GAGAL = 0, SUPER_TUNGGU = 0;
+async function superCheck(deps, pw) {
+  const k = deps.env.superPw;
+  if (!k) throw new Error('SUPER_PASSWORD belum dibuat di Supabase (Edge Functions > Secrets).');
+  if (Date.now() < SUPER_TUNGGU) throw new Error('Terlalu banyak percobaan. Tunggu 1 menit lalu coba lagi.');
+  if (!sameStr(String(pw == null ? '' : pw), k)) {
+    if (++SUPER_GAGAL >= 6) { SUPER_GAGAL = 0; SUPER_TUNGGU = Date.now() + 60000; }
+    await new Promise(function (r) { setTimeout(r, 700); });
+    throw new Error('Password super admin salah.');
+  }
+  SUPER_GAGAL = 0;
+}
+const TABEL_DATA = ['master_soal', 'master_murid', 'hasil_ujian', 'pengaturan', 'data_guru', 'bank_soal_tersimpan', 'jadwal_ujian', 'arsip_hasil', 'kv_props', 'kv_cache'];
+async function superFn(fn, a, deps) {
+  await superCheck(deps, a[0]);
+  if (fn === 'superLogin') return { ok: true };
+  if (fn === 'superList') {
+    const r = await deps.ex('select kode, nama, aktif, dibuat, npsn, jenjang from sekolah order by kode', []);
+    const cnt = async function (t, extra) { const x = await deps.ex('select sekolah, count(*)::int as n from ' + t + (extra || '') + ' group by sekolah', []); const o = {}; x.forEach(function (y) { o[y.sekolah] = y.n; }); return o; };
+    const murid = await cnt('master_murid', ' where rn >= 2'), guru = await cnt('data_guru', ' where rn >= 2'), hasil = await cnt('hasil_ujian', ' where rn >= 2');
+    return { ok: true, sekolah: r.map(function (x) { return { kode: x.kode, nama: x.nama, npsn: x.npsn || '', jenjang: x.jenjang || '', prefix: x.npsn && HURUF_JENJANG[x.jenjang] ? HURUF_JENJANG[x.jenjang] + x.npsn : '', aktif: !!x.aktif, dibuat: x.dibuat ? new Date(x.dibuat).toISOString() : '', murid: murid[x.kode] || 0, guru: guru[x.kode] || 0, hasil: hasil[x.kode] || 0 }; }) };
+  }
+  if (fn === 'superSave') {
+    const d = a[1] || {}, nama = String(d.nama || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const npsn = String(d.npsn || '').trim(), jenjang = String(d.jenjang || '').trim().toUpperCase();
+    if (!/^\d{8}$/.test(npsn)) return { ok: false, message: 'NPSN harus 8 digit angka.' };
+    if (!HURUF_JENJANG[jenjang]) return { ok: false, message: 'Pilih jenjang: SD, SMP, SMA, atau SMK.' };
+    const prefix = HURUF_JENJANG[jenjang] + npsn;
+    let kode = String(d.kode || '').trim().toLowerCase();
+    if (!kode) kode = prefix.toLowerCase();
+    if (!/^[a-z0-9-]{2,30}$/.test(kode)) return { ok: false, message: 'Kode internal sekolah tidak valid.' };
+    if (!nama) return { ok: false, message: 'Nama sekolah wajib diisi.' };
+    const pw = String(d.adminPassword == null ? '' : d.adminPassword);
+    if (pw && (pw.length < 6 || pw.length > 64)) return { ok: false, message: 'Password admin sekolah 6-64 karakter.' };
+    const ada = await deps.ex('select kode from sekolah where kode = $1', [kode]);
+    if (!ada.length && !pw) return { ok: false, message: 'Isi password admin untuk sekolah baru.' };
+    const dup = await deps.ex('select kode from sekolah where npsn = $1 and jenjang = $2 and kode <> $3', [npsn, jenjang, kode]);
+    if (dup.length) return { ok: false, message: 'NPSN ' + npsn + ' (' + jenjang + ') sudah dipakai sekolah lain (' + dup[0].kode + ').' };
+    let nM = 0, nG = 0;
+    await deps.tx(async function (ex) {
+      await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:global:' + kode]);
+      if (ada.length) await ex('update sekolah set nama = $2, aktif = $3, npsn = $4, jenjang = $5 where kode = $1', [kode, nama, d.aktif !== false, npsn, jenjang]);
+      else {
+        await ex('insert into sekolah (kode, nama, aktif, npsn, jenjang) values ($1, $2, $3, $4, $5)', [kode, nama, d.aktif !== false, npsn, jenjang]);
+        await ex("insert into kv_props (sekolah, key, value) values ($1, 'UJIAN_SEEDED', '1') on conflict (sekolah, key) do nothing", [kode]);
+      }
+      await ex("insert into kv_props (sekolah, key, value) values ($1, 'USER_PREFIX', $2) on conflict (sekolah, key) do update set value = excluded.value", [kode, prefix]);
+      if (pw) await ex("insert into kv_props (sekolah, key, value) values ($1, 'ADMIN_PW_HASH', $2) on conflict (sekolah, key) do update set value = excluded.value", [kode, hashPwJs(pw)]);
+      /* username murid: murid yang belum punya (atau berawalan lama) diberi nomor urut berikutnya */
+      const reM = new RegExp('^' + prefix + '(\\d{5})$', 'i');
+      const mr = await ex('select rn, "Username" as u from master_murid where sekolah = $1 and rn >= 2 and coalesce("Nama_Murid", \'\') <> \'\' order by rn', [kode]);
+      let mx = 0; mr.forEach(function (x) { const m = reM.exec(String(x.u || '')); if (m && Number(m[1]) > mx) mx = Number(m[1]); });
+      const rn1 = [], un1 = [];
+      mr.forEach(function (x) { if (!reM.test(String(x.u || ''))) { mx++; rn1.push(x.rn); un1.push(prefix + String(mx).padStart(5, '0')); } });
+      if (rn1.length) await ex('update master_murid t set "Username" = v.u from jsonb_to_recordset($2::jsonb) as v(rn int, u text) where t.sekolah = $1 and t.rn = v.rn', [kode, JSON.stringify(rn1.map(function (r, i) { return { rn: r, u: un1[i] }; }))]);
+      nM = rn1.length;
+      /* username guru: awalan + 4 angka; guru yang sama (nama sama) memakai satu username */
+      const reG = new RegExp('^' + prefix.toLowerCase() + '(\\d{4})$');
+      const gr = await ex('select rn, "Nama_Guru" as n, "Username" as u from data_guru where sekolah = $1 and rn >= 2 and coalesce("Nama_Guru", \'\') <> \'\' order by rn', [kode]);
+      let gx = 0; gr.forEach(function (x) { const m = reG.exec(String(x.u || '').toLowerCase()); if (m && Number(m[1]) > gx) gx = Number(m[1]); });
+      const byNama = {}; gr.forEach(function (x) { const m = reG.test(String(x.u || '').toLowerCase()); const k = loginKeyJs(x.n); if (m && !byNama[k]) byNama[k] = String(x.u).toLowerCase(); });
+      const rn2 = [], un2 = [];
+      gr.forEach(function (x) {
+        const k = loginKeyJs(x.n);
+        if (reG.test(String(x.u || '').toLowerCase()) && byNama[k] === String(x.u).toLowerCase()) return;
+        if (!byNama[k]) { gx++; byNama[k] = prefix.toLowerCase() + String(gx).padStart(4, '0'); }
+        rn2.push(x.rn); un2.push(byNama[k]);
+      });
+      if (rn2.length) await ex('update data_guru t set "Username" = v.u from jsonb_to_recordset($2::jsonb) as v(rn int, u text) where t.sekolah = $1 and t.rn = v.rn', [kode, JSON.stringify(rn2.map(function (r, i) { return { rn: r, u: un2[i] }; }))]);
+      nG = rn2.length;
+    });
+    SEKOLAH_MEMO.delete(kode); PREFIX_MEMO.clear(); RES_MEMO.clear();
+    return { ok: true, baru: !ada.length, kode: kode, prefix: prefix, murid: nM, guru: nG, message: (ada.length ? 'Sekolah ' + nama + ' diperbarui' + (pw ? ' (password admin diganti).' : '.') : 'Sekolah ' + nama + ' dibuat.') + ' Username admin: ' + prefix + '. Username murid: ' + prefix + '00001 dst. Username guru: ' + prefix + '0001 dst.' + (nM || nG ? ' Username dibuat untuk ' + nM + ' murid dan ' + nG + ' baris guru.' : '') };
+  }
+  if (fn === 'superDelete') {
+    const kode = String(a[1] || '').toLowerCase(), konf = String(a[2] || '').toLowerCase();
+    if (!/^[a-z0-9-]{2,30}$/.test(kode)) return { ok: false, message: 'Kode tidak valid.' };
+    if (konf !== kode) return { ok: false, message: 'Ketik kode sekolah persis untuk konfirmasi.' };
+    await deps.tx(async function (ex) {
+      await ex('select pg_advisory_xact_lock(hashtext($1))', ['cbt:global:' + kode]);
+      for (const t of TABEL_DATA) await ex('delete from ' + t + ' where sekolah = $1', [kode]);
+      await ex('delete from sekolah where kode = $1', [kode]);
+    });
+    SEKOLAH_MEMO.delete(kode); PREFIX_MEMO.clear(); RES_MEMO.clear();
+    return { ok: true, message: 'Sekolah ' + kode + ' dan seluruh datanya dihapus.' };
+  }
+  throw new Error('Fungsi tidak dikenal: ' + fn);
+}
+
 export async function handleHttp(req, deps) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const url = new URL(req.url);
@@ -435,20 +615,27 @@ export async function handleHttp(req, deps) {
       const k = url.searchParams.get('setup');
       if (k !== null) {
         if (!deps.env.setupKunci || k !== deps.env.setupKunci) return json({ ok: false, error: 'Kunci salah atau KUNCI_SETUP belum dibuat di Secrets.' }, 403);
-        await handle('setupDatabase', [], deps, true);
-        return json({ ok: true, message: 'Contoh data awal sudah dibuat.' });
+        const tn = String(url.searchParams.get('s') || '').toLowerCase();
+        if (!(await sekolahInfo(deps, tn))) return json({ ok: false, error: 'Tambahkan &s=KODE_SEKOLAH (sekolah harus sudah dibuat di halaman super admin).' }, 400);
+        await handle('setupDatabase', [], deps, true, tn);
+        return json({ ok: true, message: 'Contoh data awal sudah dibuat untuk sekolah ' + tn + '.' });
       }
-      return json({ ok: true, app: 'ARK CBT Asesmen (Supabase)', info: 'Server aktif. Buka halaman aplikasi (Cloudflare Pages) untuk memakainya.' });
+      return json({ ok: true, app: 'ARK CBT Asesmen (Supabase, multi-sekolah)', info: 'Server aktif. Buka halaman aplikasi untuk memakainya.' });
     }
     let b; try { b = await req.json(); } catch (e) { return json({ ok: false, error: 'Permintaan tidak valid.' }, 400); }
-    if (b && b.fn === '__import') return json({ ok: true, v: await importData(b, deps) });
-    const v = await handle(String(b && b.fn || ''), b && b.args, deps);
+    const fn = String(b && b.fn || '');
+    if (fn === '__import') return json({ ok: true, v: await importData(b, deps) });
+    if (fn.indexOf('super') === 0) return json({ ok: true, v: await superFn(fn, Array.isArray(b.args) ? b.args : [], deps) });
+    if (fn === 'cekSekolah') { const h = await resolveHint(b && b.s, deps); return json({ ok: true, v: h ? { ok: true, kode: h.kode, nama: h.nama } : { ok: false } }); }
+    const rt = await routeRequest(fn, b && b.args, b && b.s, deps);
+    if (rt.early !== undefined) return json({ ok: true, v: rt.early });
+    const v = await handle(fn, rt.args, deps, false, rt.tn);
     return json({ ok: true, v: v });
   } catch (e) {
     const msg = e && e.message ? String(e.message) : String(e);
     const internal = /connect|ECONN|timeout|pool|terminat|too many|SASL|password authentication/i.test(msg) && !/Error:/.test(msg);
     console.error('[api]', msg, e && e.stack ? String(e.stack).split('\n').slice(0, 3).join(' | ') : '');
-    return json({ ok: false, error: internal ? 'Server sedang sibuk. Coba lagi sebentar lagi.' : msg, retry: internal });
+    return json({ ok: false, error: internal ? 'Server sedang sibuk. Coba lagi sebentar lagi.' : msg, retry: internal, detail: internal ? msg.replace(/postgres(ql)?:\/\/[^\s]*/gi, '[alamat disembunyikan]').slice(0, 300) : undefined });
   }
 }
 
@@ -778,6 +965,19 @@ function sheetGuru_() {
 /* Username login guru: huruf kecil, angka, titik, strip, garis bawah (3-30 karakter). */
 function userNorm_(u) { return String(u == null ? '' : u).trim().toLowerCase(); }
 function userValid_(u) { return /^[a-z0-9._-]{3,30}$/.test(u); }
+/* Mode multi-sekolah (Supabase): awalan username = kode jenjang (C SD, D SMP, E SMA, F SMK) + NPSN 8 digit. Kosong = mode lama (tanpa username murid). */
+function userPrefix_() {
+  try { const v = String(PropertiesService.getScriptProperties().getProperty('USER_PREFIX') || '').trim().toUpperCase(); return /^[CDEF]\d{8}$/.test(v) ? v : ''; } catch (e) { return ''; }
+}
+function pad_(n, w) { let t = String(n); while (t.length < w) t = '0' + t; return t; }
+/** Nomor urut berikutnya untuk username berawalan prefix + w digit. vals = daftar username yang sudah ada. */
+function nextUserNo_(prefix, vals, w) {
+  const re = new RegExp('^' + prefix + '(\\d{' + w + '})$', 'i');
+  let mx = 0;
+  vals.forEach(function (v) { const m = re.exec(String(v || '').trim()); if (m && Number(m[1]) > mx) mx = Number(m[1]); });
+  return mx + 1;
+}
+function guruUserOkPrefix_(u, prefix) { return new RegExp('^' + prefix.toLowerCase() + '\\d{4}$').test(u); }
 function userBase_(nama) {
   const w = String(nama).split(',')[0].trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '');
   return (w.length >= 3 ? w : w + 'guru').slice(0, 20);
@@ -1633,9 +1833,9 @@ function verifyLogin(password, peran) {
   const r = roleOf_(password);
   peran = String(peran || '').toLowerCase();
   if (!r || (peran && r !== peran)) {
-    return { ok: false, message: peran === 'guru' ? (guruRows_().length ? 'Username atau password salah.' : 'Password guru salah.') : (peran === 'admin' ? 'Password admin salah.' : 'Password salah.') };
+    return { ok: false, message: peran === 'guru' ? (guruRawRows_().length ? 'Username atau password salah.' : 'Password guru salah.') : (peran === 'admin' ? 'Password admin salah.' : 'Password salah.') };
   }
-  if (r === 'guru' && guruRows_().length) {   // guru yang mengajar lebih dari satu mapel: pilih mapel dulu (setelah nama + password benar)
+  if (r === 'guru' && guruRawRows_().length) {   // guru yang mengajar lebih dari satu mapel: pilih mapel dulu (setelah nama + password benar)
     const c = parseCred_(password);
     if (!c.mapel) {
       const ms = [];
@@ -1648,7 +1848,7 @@ function verifyLogin(password, peran) {
 /** Daftar semua mata pelajaran milik guru (untuk tombol Pindah Mapel tanpa login ulang). */
 function guruMapelList_(pw) {
   const c = parseCred_(pw);
-  if (!c.comp || !guruRows_().length) return [];
+  if (!c.comp || !guruRawRows_().length) return [];
   const ms = [];
   guruMatch_(c.nama + '\u0001' + c.pass).forEach(function (g) { if (ms.map(normName_).indexOf(normName_(g.mapel)) < 0) ms.push(g.mapel); });
   return ms;
@@ -1676,7 +1876,34 @@ function isGuruPw_(pw) {
 }
 /* ---------------------- DATA GURU (nama, mapel, kelas, password sendiri) ---------------------- */
 let GURU_CACHE_ = null;
+/* Guru Kelas (Fase A-C, kelas 1-6): satu baris Data_Guru bertanda GURU_KELAS_ = mengajar SEMUA mata pelajaran kecuali yang tercantum di peraturan guru kelas. */
+const GURU_KELAS_ = '[Guru Kelas]';
+const GURU_KELAS_EXCL_DEFAULT_ = ['Pendidikan Agama', 'PJOK', 'Bahasa Inggris'];
+function guruKelasExcl_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty('GURU_KELAS_EXCL');
+    if (raw != null && raw !== '') { const a = JSON.parse(raw); if (Array.isArray(a)) return a.map(String); }
+  } catch (e) { /* pakai bawaan */ }
+  return GURU_KELAS_EXCL_DEFAULT_.slice();
+}
+/** Baris Data_Guru apa adanya (baris Guru Kelas masih satu baris bertanda). */
+function guruRawRows_() {
+  return guruRowsBaca_();
+}
+/** Baris guru yang dipakai untuk akses: baris Guru Kelas diuraikan menjadi satu baris per mata pelajaran yang boleh diajar. */
 function guruRows_() {
+  const out = [];
+  guruRowsBaca_().forEach(function (g) {
+    if (normName_(g.mapel) !== normName_(GURU_KELAS_)) { out.push(g); return; }
+    const ex = guruKelasExcl_().map(normName_);
+    mapelList_().forEach(function (m) {
+      if (ex.indexOf(normName_(m)) >= 0) return;
+      out.push({ id: g.id, nama: g.nama, mapel: m, kelas: g.kelas, hash: g.hash, username: g.username, guruKelas: true });
+    });
+  });
+  return out;
+}
+function guruRowsBaca_() {
   if (GURU_CACHE_) return GURU_CACHE_;
   GURU_CACHE_ = readTable_(sheetGuru_(), 6).filter(function (r) { return String(r[1]).trim() !== ''; }).map(function (r) {
     return { id: String(r[0]), nama: String(r[1]).trim(), mapel: String(r[2]).trim(),
@@ -1706,17 +1933,17 @@ function guruMatch_(pw) {
 /** Publik: apakah sudah ada guru terdaftar (halaman login meminta nama guru). Tidak membuka daftar nama. */
 function getGuruMode() {
   GURU_CACHE_ = null;
-  return { ok: true, terdaftar: guruRows_().length > 0 };
+  return { ok: true, terdaftar: guruRawRows_().length > 0 };
 }
 /** Peran dari password. Bila admin sudah mendaftarkan guru, hanya password guru terdaftar yang berlaku (password guru umum nonaktif). */
 function roleOf_(pw) {
   if (isAdminPw_(pw)) return 'admin';
-  if (guruRows_().length) return guruMatch_(pw).length ? 'guru' : '';
+  if (guruRawRows_().length) return guruMatch_(pw).length ? 'guru' : '';
   return isGuruPw_(pw) ? 'guru' : '';
 }
 /** null = tanpa batas (admin / mode guru umum). Selain itu daftar {mapel, kelas:[...]} milik guru tersebut. */
 function guruScopes_(pw) {
-  if (isAdminPw_(pw) || !guruRows_().length) return null;
+  if (isAdminPw_(pw) || !guruRawRows_().length) return null;
   return guruMatch_(pw).map(function (g) { return { mapel: g.mapel, kelas: g.kelas }; });
 }
 function allowedPair_(pw, mapel, kelas) {
@@ -1767,7 +1994,20 @@ function getMyAccess(pw) { assertStaff_(pw); return { ok: true, role: roleOf_(pw
 function getGuruList(pw) {
   assertAdmin_(pw);
   GURU_CACHE_ = null;
-  return { ok: true, umum: guruRows_().length === 0, guru: guruRows_().map(function (g) { return { id: g.id, nama: g.nama, mapel: g.mapel, kelas: g.kelas, pribadi: !!g.hash, username: g.username }; }) };
+  return { ok: true, umum: guruRawRows_().length === 0, aturanGuruKelas: guruKelasExcl_(), penandaGuruKelas: GURU_KELAS_, guru: guruRawRows_().map(function (g) { return { id: g.id, nama: g.nama, mapel: g.mapel, kelas: g.kelas, pribadi: !!g.hash, username: g.username, guruKelas: normName_(g.mapel) === normName_(GURU_KELAS_) }; }) };
+}
+/** Admin: peraturan guru kelas = daftar mata pelajaran yang TIDAK diajar guru kelas (selain itu semua diajar). */
+function getGuruKelasAturan(pw) {
+  assertAdmin_(pw);
+  return { ok: true, kecuali: guruKelasExcl_(), mapel: mapelList_() };
+}
+function saveGuruKelasAturan(pw, list) {
+  assertAdmin_(pw);
+  if (!Array.isArray(list)) return { ok: false, message: 'Daftar tidak valid.' };
+  const out = [], seen = {};
+  list.forEach(function (m) { m = String(m == null ? '' : m).replace(/\s+/g, ' ').trim(); if (m && m.length <= 60 && !seen[normName_(m)]) { seen[normName_(m)] = 1; out.push(m); } });
+  PropertiesService.getScriptProperties().setProperty('GURU_KELAS_EXCL', JSON.stringify(out));
+  return { ok: true, kecuali: out, message: 'Peraturan guru kelas disimpan. Guru kelas mengajar semua mata pelajaran kecuali: ' + (out.length ? out.join(', ') : '(tidak ada pengecualian)') + '.' };
 }
 /** Admin: tambah / ubah satu baris guru. g = {id?, nama, mapel, kelas:[..], password?} */
 function saveGuru(pw, g) {
@@ -1779,6 +2019,7 @@ function saveGuru(pw, g) {
   if (nama.length > 80) return { ok: false, message: 'Nama guru maksimal 80 karakter.' };
   if (!mapel) return { ok: false, message: 'Mata pelajaran wajib diisi.' };
   if (mapel.length > 60) return { ok: false, message: 'Nama mata pelajaran maksimal 60 karakter.' };
+  if (normName_(mapel) === normName_(GURU_KELAS_)) return { ok: false, message: 'Gunakan tombol Guru Kelas pada Tambah Guru.' };
   const kel = [];
   (Array.isArray(g.kelas) ? g.kelas : []).forEach(function (k) { const n = kelasNum_(k); if (/^(?:[1-9]|1[0-2])$/.test(n) && kel.indexOf(n) < 0) kel.push(n); });
   kel.sort(function (a, b) { return Number(a) - Number(b); });
@@ -1787,7 +2028,7 @@ function saveGuru(pw, g) {
   lock.waitLock(20000);
   try {
     GURU_CACHE_ = null;
-    const rows = guruRows_(), sh = sheetGuru_();
+    const rows = guruRawRows_(), sh = sheetGuru_();
     const id = String(g.id || '');
     const lama = id ? rows.filter(function (r) { return r.id === id; })[0] : null;
     if (id && !lama) return { ok: false, message: 'Data guru tidak ditemukan.' };
@@ -1807,12 +2048,14 @@ function saveGuru(pw, g) {
     else if (sama) hash = sama.hash;
     else hash = '';   // guru baru: memakai password awal guru (guru123) sampai diganti sendiri
     // username: diisi admin; kosong = otomatis dari nama depan (guru yang sama memakai satu username)
+    const UP = userPrefix_();
     let uname = userNorm_(g.username);
     if (uname) {
-      if (!userValid_(uname)) return { ok: false, message: 'Username 3-30 karakter: huruf, angka, titik, strip, atau garis bawah (tanpa spasi).' };
+      if (UP ? !guruUserOkPrefix_(uname, UP) : !userValid_(uname)) return { ok: false, message: UP ? 'Username guru harus berbentuk ' + UP.toLowerCase() + ' + 4 angka (contoh ' + UP + '0001).' : 'Username 3-30 karakter: huruf, angka, titik, strip, atau garis bawah (tanpa spasi).' };
       if (rows.some(function (r) { return r.username === uname && normName_(r.nama) !== normName_(nama); })) return { ok: false, message: 'Username sudah dipakai guru lain. Gunakan yang berbeda.' };
     } else if (lama && lama.username) uname = lama.username;
     else if (sama && sama.username) uname = sama.username;
+    else if (UP) uname = UP.toLowerCase() + pad_(nextUserNo_(UP, rows.map(function (r) { return r.username; }), 4), 4);
     else uname = userFree_(userBase_(nama), rows, nama);
     const all = readTable_(sh, 6);
     const rowNo = lama ? (all.findIndex ? all.findIndex(function (r) { return String(r[0]) === id; }) : -1) : -1;
@@ -1845,13 +2088,16 @@ function saveGuruMulti(pw, g) {
   const tugas = [], seen = {};
   const lst = Array.isArray(g.tugas) ? g.tugas : [];
   for (let i = 0; i < lst.length; i++) {
-    const mapel = String(lst[i].mapel || '').replace(/\s+/g, ' ').trim();
+    const gk = !!lst[i].guruKelas;
+    const mapel = gk ? GURU_KELAS_ : String(lst[i].mapel || '').replace(/\s+/g, ' ').trim();
     if (!mapel) return { ok: false, message: 'Mata pelajaran wajib diisi.' };
     if (mapel.length > 60) return { ok: false, message: 'Nama mata pelajaran maksimal 60 karakter.' };
+    if (!gk && normName_(mapel) === normName_(GURU_KELAS_)) return { ok: false, message: 'Nama mata pelajaran tidak valid.' };
     const kel = [];
     (Array.isArray(lst[i].kelas) ? lst[i].kelas : []).forEach(function (k) { const n = kelasNum_(k); if (/^(?:[1-9]|1[0-2])$/.test(n) && kel.indexOf(n) < 0) kel.push(n); });
+    if (gk && kel.some(function (k) { return Number(k) > 6; })) return { ok: false, message: 'Guru Kelas hanya untuk kelas 1-6 (Fase A, B, C).' };
     kel.sort(function (a, b) { return Number(a) - Number(b); });
-    if (!kel.length) return { ok: false, message: 'Pilih minimal satu kelas untuk ' + mapel + '.' };
+    if (!kel.length) return { ok: false, message: 'Pilih minimal satu kelas untuk ' + (gk ? 'Guru Kelas' : mapel) + '.' };
     const key = normName_(mapel);
     if (seen[key] != null) { const o = tugas[seen[key]]; kel.forEach(function (k) { if (o.kelas.indexOf(k) < 0) o.kelas.push(k); }); o.kelas.sort(function (a, b) { return Number(a) - Number(b); }); continue; }
     seen[key] = tugas.length; tugas.push({ id: String(lst[i].id || ''), mapel: mapel, kelas: kel });
@@ -1861,7 +2107,7 @@ function saveGuruMulti(pw, g) {
   lock.waitLock(20000);
   try {
     GURU_CACHE_ = null;
-    const rows = guruRows_(), sh = sheetGuru_();
+    const rows = guruRawRows_(), sh = sheetGuru_();
     const ids = (Array.isArray(g.ids) ? g.ids : []).map(String);
     const grup = rows.filter(function (r) { return ids.indexOf(r.id) >= 0 || normName_(r.nama) === normName_(nama); });
     const gid = grup.map(function (r) { return r.id; });
@@ -1875,11 +2121,13 @@ function saveGuruMulti(pw, g) {
       hash = hashPw_(pass);
     } else hash = grup.length ? grup[0].hash : '';
     const lain = rows.filter(function (r) { return gid.indexOf(r.id) < 0; });
+    const UP = userPrefix_();
     let uname = userNorm_(g.username);
     if (uname) {
-      if (!userValid_(uname)) return { ok: false, message: 'Username 3-30 karakter: huruf, angka, titik, strip, atau garis bawah (tanpa spasi).' };
+      if (UP ? !guruUserOkPrefix_(uname, UP) : !userValid_(uname)) return { ok: false, message: UP ? 'Username guru harus berbentuk ' + UP.toLowerCase() + ' + 4 angka (contoh ' + UP + '0001).' : 'Username 3-30 karakter: huruf, angka, titik, strip, atau garis bawah (tanpa spasi).' };
       if (lain.some(function (r) { return r.username === uname; })) return { ok: false, message: 'Username sudah dipakai guru lain. Gunakan yang berbeda.' };
     } else if (grup.length && grup[0].username) uname = grup[0].username;
+    else if (UP) uname = UP.toLowerCase() + pad_(nextUserNo_(UP, rows.map(function (r) { return r.username; }), 4), 4);
     else uname = userFree_(userBase_(nama), rows, nama);
     const all = readTable_(sh, 6), pos = {};
     all.forEach(function (r, i) { pos[String(r[0])] = i; });
@@ -1906,7 +2154,7 @@ function deleteGuru(pw, id) {
     for (let i = 0; i < all.length; i++) {
       if (String(all[i][0]) === String(id)) {
         sh.deleteRow(i + 2); GURU_CACHE_ = null;
-        return { ok: true, message: 'Data guru dihapus.' + (guruRows_().length ? '' : ' Tidak ada guru terdaftar: login guru kembali memakai password guru umum.') };
+        return { ok: true, message: 'Data guru dihapus.' + (guruRawRows_().length ? '' : ' Tidak ada guru terdaftar: login guru kembali memakai password guru umum.') };
       }
     }
     return { ok: false, message: 'Data guru tidak ditemukan.' };
@@ -1931,10 +2179,11 @@ function changeMyUsername(pw, newUser) {
   if (isAdminPw_(pw)) return { ok: false, message: 'Fitur ini untuk guru.' };
   const mine = guruMatch_(pw);
   if (!mine.length) return { ok: false, message: 'Username hanya dapat diubah oleh guru terdaftar.' };
+  if (userPrefix_()) return { ok: false, message: 'Username guru diatur oleh admin sekolah dan tidak dapat diganti sendiri.' };
   const u = userNorm_(newUser);
   if (!userValid_(u)) return { ok: false, message: 'Username 3-30 karakter: huruf, angka, titik, strip, atau garis bawah (tanpa spasi).' };
   const nama = normName_(mine[0].nama);
-  if (guruRows_().some(function (r) { return r.username === u && normName_(r.nama) !== nama; })) return { ok: false, message: 'Username sudah dipakai guru lain. Gunakan yang berbeda.' };
+  if (guruRawRows_().some(function (r) { return r.username === u && normName_(r.nama) !== nama; })) return { ok: false, message: 'Username sudah dipakai guru lain. Gunakan yang berbeda.' };
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -1954,7 +2203,7 @@ function changeMyPassword(pw, oldPw, newPw) {
   if (bad) return { ok: false, message: bad };
   newPw = String(newPw);
   if (isAdminPw_(newPw)) return { ok: false, message: 'Password tidak boleh sama dengan password admin.' };
-  const rows = guruRows_();
+  const rows = guruRawRows_();
   if (!rows.length) {   // mode guru umum
     PropertiesService.getScriptProperties().setProperty('GURU_PW_HASH', hashPw_(newPw));
     return { ok: true, message: 'Password guru berhasil diganti.' };
@@ -3020,11 +3269,14 @@ function addStudents_(kelas, names) {
   lock.waitLock(30000);
   try {
     const sh = sheetMurid_();
-    const used = {}, exist = {};
-    readTable_(sh, 3).forEach(function (r) {
+    const UP = userPrefix_();
+    const used = {}, exist = {}, unames = [];
+    readTable_(sh, UP ? 6 : 3).forEach(function (r) {
       used[String(r[2]).trim().toUpperCase()] = true;
       exist[normName_(r[0]) + '|' + String(r[1]).trim().toLowerCase()] = true;
+      if (UP) unames.push(r[5]);
     });
+    let no = UP ? nextUserNo_(UP, unames, 5) : 0;
     const out = [], created = [], skipped = [];
     names.forEach(function (n) {
       n = String(n || '').replace(/\s+/g, ' ').trim();
@@ -3033,10 +3285,19 @@ function addStudents_(kelas, names) {
       if (exist[key]) { skipped.push(n); return; }
       exist[key] = true;
       const t = genToken_(used);
-      out.push([n, kelas, t]);
-      created.push({ nama: n, kelas: kelas, token: t });
+      if (UP) {
+        const un = UP + pad_(no++, 5);
+        out.push([n, kelas, t, '', '', un]);
+        created.push({ nama: n, kelas: kelas, token: t, username: un });
+      } else {
+        out.push([n, kelas, t]);
+        created.push({ nama: n, kelas: kelas, token: t });
+      }
     });
-    writeRows_(sh, sh.getLastRow() + 1, out, [1, 2, 3]);
+    if (UP) {
+      if (!String(sh.getRange(1, 6).getValue() || '')) sh.getRange(1, 6).setValue('Username').setFontWeight('bold').setBackground('#1e40af').setFontColor('#ffffff');
+      writeRows_(sh, sh.getLastRow() + 1, out, [1, 2, 3, 6]);
+    } else writeRows_(sh, sh.getLastRow() + 1, out, [1, 2, 3]);
     return { created: created, skipped: skipped };
   } finally {
     lock.releaseLock();
@@ -3359,10 +3620,10 @@ function getStudentsForAdmin(pw) {
   const sh = sheetMurid_();
   const last = sh.getLastRow();
   if (last < 2) return [];
-  const ncol = Math.min(5, Math.max(3, sh.getLastColumn()));
+  const ncol = Math.min(6, Math.max(3, sh.getLastColumn()));
   return sh.getRange(2, 1, last - 1, ncol).getValues()
     .filter(function (r) { return String(r[0]).trim() !== '' && allowedKelas_(pw, r[1]); })
-    .map(function (r) { return { nama: String(r[0]).trim(), kelas: String(r[1]).trim(), token: String(r[2]).trim(), ruang: ncol >= 5 ? String(r[4] || '').trim() : '' }; });
+    .map(function (r) { return { nama: String(r[0]).trim(), kelas: String(r[1]).trim(), token: String(r[2]).trim(), ruang: ncol >= 5 ? String(r[4] || '').trim() : '', username: ncol >= 6 ? String(r[5] || '').trim() : '' }; });
 }
 
 /** Menetapkan ruang ujian murid (kolom E di Master_Murid). list = [{token, ruang}], ruang kosong = hapus ruang. */
@@ -3478,6 +3739,29 @@ function deleteStudent(pw, token) {
   return { ok: false, message: 'Murid tidak ditemukan.' };
 }
 
+/** Hapus banyak murid sekaligus (daftar token). Guru hanya bisa menghapus murid di kelas yang diajarnya. */
+function deleteStudents(pw, tokens) {
+  assertStaff_(pw);
+  const want = {};
+  (Array.isArray(tokens) ? tokens : []).forEach(function (t) { const k = String(t).trim().toUpperCase(); if (k) want[k] = true; });
+  if (!Object.keys(want).length) return { ok: false, message: 'Tidak ada murid yang dipilih.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheetMurid_();
+    const rows = readTable_(sh, 3);
+    const del = []; let ditolak = 0;
+    rows.forEach(function (r, i) {
+      if (!want[String(r[2]).trim().toUpperCase()]) return;
+      if (!allowedKelas_(pw, r[1])) { ditolak++; return; }
+      del.push(i + 2);
+    });
+    if (!del.length) return { ok: false, message: ditolak ? 'Murid tersebut bukan di kelas yang Anda ajar.' : 'Murid tidak ditemukan (mungkin sudah dihapus).' };
+    deleteSheetRows_(sh, del);
+    return { ok: true, n: del.length, message: del.length + ' murid dihapus.' + (ditolak ? ' (' + ditolak + ' dilewati: bukan kelas Anda)' : '') };
+  } finally { lock.releaseLock(); }
+}
+
 /* ============================ ADMIN: HASIL ================================ */
 function getExamResultsForAdmin(pw) {
   assertStaff_(pw);
@@ -3513,7 +3797,7 @@ function getItemAnalysis(pw, kelas, mapel) {
   });
   const levels = [];
   rows.forEach(function (r) { const k = kelasNum_(r[2]); if (levels.indexOf(k) < 0) levels.push(k); });
-  if (!levels.length) levels.push(kelasNum_(set.Kelas));
+  if (!levels.length) levels.push(kelasNum_(kelas || defaultScope_().kelas));
   const res = [];
   rows.forEach(function (r) {
     let det = null;
@@ -3634,7 +3918,7 @@ function deleteResult(pw, ts, nama) {
 }
 
 /* ====== SELESAI Code.gs ====== */
-  return { fns: { addStudentsBatch: addStudentsBatch, addStudents_: addStudents_, adminSettings_: adminSettings_, aiModel_: aiModel_, aiPrompt_: aiPrompt_, allowedKelas_: allowedKelas_, allowedPair_: allowedPair_, arsipPaket_: arsipPaket_, arsipRows_: arsipRows_, arsipTulis_: arsipTulis_, arsipkanBank: arsipkanBank, assertAdmin_: assertAdmin_, assertScope_: assertScope_, assertStaff_: assertStaff_, batasRemedial_: batasRemedial_, bestModel_: bestModel_, bobotOf_: bobotOf_, buatTokenKelasBaru: buatTokenKelasBaru, buildJadwalText_: buildJadwalText_, changeAdminPassword: changeAdminPassword, changeMyPassword: changeMyPassword, changeMyUsername: changeMyUsername, checkStudentAccess_: checkStudentAccess_, clearData_: clearData_, composeKelasFase_: composeKelasFase_, defaultScope_: defaultScope_, deleteAllQuestions: deleteAllQuestions, deleteGuru: deleteGuru, deleteQuestion: deleteQuestion, deleteQuestions: deleteQuestions, deleteResult: deleteResult, deleteResults: deleteResults, deleteSheetRows_: deleteSheetRows_, deleteStudent: deleteStudent, doGet: doGet, driveIdOf_: driveIdOf_, ensureSheet_: ensureSheet_, errDetail_: errDetail_, essayExams_: essayExams_, examList_: examList_, examMerged_: examMerged_, examToRow_: examToRow_, faseOfKelas_: faseOfKelas_, findStudent_: findStudent_, fmtHuman_: fmtHuman_, geminiCall_: geminiCall_, geminiRequest_: geminiRequest_, genToken_: genToken_, generateBlankStudentsAdmin: generateBlankStudentsAdmin, generateBlankStudents_: generateBlankStudents_, generateQuestionsAI: generateQuestionsAI, getAiModels: getAiModels, getAiStatus: getAiStatus, getAllSoal_: getAllSoal_, getArsipIsi: getArsipIsi, getBankScopes: getBankScopes, getEssayKoreksi: getEssayKoreksi, getExamResultsForAdmin: getExamResultsForAdmin, getGuruMode: getGuruMode, getImageFolder_: getImageFolder_, getItemAnalysis: getItemAnalysis, getKertasData: getKertasData, getKertasList: getKertasList, getLaporanMurid: getLaporanMurid, getMyAccess: getMyAccess, getNaskahSoal: getNaskahSoal, getPublicInfo: getPublicInfo, getQuestionsForAdmin: getQuestionsForAdmin, getQuestionsForStudent: getQuestionsForStudent, getSS_: getSS_, getSettingsForAdmin: getSettingsForAdmin, getSettings_: getSettings_, getSisaWaktu: getSisaWaktu, getStudentPhotos: getStudentPhotos, getStudentsForAdmin: getStudentsForAdmin, getUjianList: getUjianList, guruMapelList_: guruMapelList_, guruMatch_: guruMatch_, guruRows_: guruRows_, guruScopes_: guruScopes_, hapusArsipSoal: hapusArsipSoal, hapusSoalArsip: hapusSoalArsip, hasSubmitted_: hasSubmitted_, inScope_: inScope_, isAdminPw_: isAdminPw_, isAuthErr_: isAuthErr_, isCorrect_: isCorrect_, isEssay_: isEssay_, isGuruPw_: isGuruPw_, jenisAdminOnly_: jenisAdminOnly_, jenisUj_: jenisUj_, kertasExam_: kertasExam_, kertasRoster_: kertasRoster_, keyOf_: keyOf_, levelCounts_: levelCounts_, levelVal_: levelVal_, listGeminiModels_: listGeminiModels_, maksOpsi_: maksOpsi_, mapelList_: mapelList_, matchInfo_: matchInfo_, migrasiMapelHasil_: migrasiMapelHasil_, migrasiNamaMurid_: migrasiNamaMurid_, migrasiUsernameGuru_: migrasiUsernameGuru_, muridRows_: muridRows_, myAccess_: myAccess_, newId_: newId_, newStartToken: newStartToken, normJenis_: normJenis_, normKey_: normKey_, normName_: normName_, normSocial_: normSocial_, onOpen: onOpen, opsiList_: opsiList_, orderSoalFor_: orderSoalFor_, padL_: padL_, pakaiArsipSoal: pakaiArsipSoal, paperSoal_: paperSoal_, parseCred_: parseCred_, parseSel_: parseSel_, parseTime_: parseTime_, pastikanKolom_: pastikanKolom_, photoGet_: photoGet_, photoKey_: photoKey_, pinSetiapVal_: pinSetiapVal_, prosesKertas: prosesKertas, pubExam_: pubExam_, pwProblem_: pwProblem_, remainingSec_: remainingSec_, resetPasswordAdmin: resetPasswordAdmin, resetUjianBaru: resetUjianBaru, resolveImg_: resolveImg_, riwayatMurid_: riwayatMurid_, roleOf_: roleOf_, rowToSoal_: rowToSoal_, rtcAnswer: rtcAnswer, rtcBye: rtcBye, rtcK_: rtcK_, rtcList: rtcList, rtcOffer: rtcOffer, rtcPoll: rtcPoll, safeSettings_: safeSettings_, salinSoalBank: salinSoalBank, sampleMurid_: sampleMurid_, sampleNumberLineSvg_: sampleNumberLineSvg_, sampleSoal_: sampleSoal_, saveEssayScores: saveEssayScores, saveExam_: saveExam_, saveGeminiKey: saveGeminiKey, saveGuru: saveGuru, saveGuruMulti: saveGuruMulti, saveLogo: saveLogo, saveMapelList: saveMapelList, saveMyPhoto: saveMyPhoto, saveSettings: saveSettings, saveSingleQuestion: saveSingleQuestion, saveStudentPhoto: saveStudentPhoto, scheduleCheck_: scheduleCheck_, scopeKey_: scopeKey_, seededRnd_: seededRnd_, sessKey_: sessKey_, setGuruPassword: setGuruPassword, setStudentRooms: setStudentRooms, setupDatabase: setupDatabase, sheetArsip_: sheetArsip_, sheetGuru_: sheetGuru_, sheetSetting_: sheetSetting_, sheetSoal_: sheetSoal_, sheetUjian_: sheetUjian_, shuffleBy_: shuffleBy_, shuffleMatch_: shuffleMatch_, shuffleOptions_: shuffleOptions_, slug_: slug_, submitStudentExam: submitStudentExam, submittedKeys_: submittedKeys_, testGeminiKey: testGeminiKey, toStudentQuestion_: toStudentQuestion_, tokenMulaiVal_: tokenMulaiVal_, updateStudentName: updateStudentName, uploadImage: uploadImage, uploadQuestionsBulk: uploadQuestionsBulk, upperTypes_: upperTypes_, userFree_: userFree_, userNorm_: userNorm_, verifyAdminLogin: verifyAdminLogin, verifyLogin: verifyLogin, verifyPinProktor: verifyPinProktor, verifyStudentLogin: verifyStudentLogin, writeRows_: writeRows_, writeSettings_: writeSettings_ } };
+  return { fns: { addStudentsBatch: addStudentsBatch, addStudents_: addStudents_, adminSettings_: adminSettings_, aiModel_: aiModel_, aiPrompt_: aiPrompt_, allowedKelas_: allowedKelas_, allowedPair_: allowedPair_, arsipPaket_: arsipPaket_, arsipRows_: arsipRows_, arsipTulis_: arsipTulis_, arsipkanBank: arsipkanBank, assertAdmin_: assertAdmin_, assertScope_: assertScope_, assertStaff_: assertStaff_, bankKey_: bankKey_, batasRemedial_: batasRemedial_, bentukVal_: bentukVal_, bestModel_: bestModel_, bobotOf_: bobotOf_, buatTokenKelasBaru: buatTokenKelasBaru, buildJadwalText_: buildJadwalText_, changeAdminPassword: changeAdminPassword, changeMyPassword: changeMyPassword, changeMyUsername: changeMyUsername, checkStudentAccess_: checkStudentAccess_, clearData_: clearData_, composeKelasFase_: composeKelasFase_, defaultScope_: defaultScope_, deleteAllQuestions: deleteAllQuestions, deleteExam: deleteExam, deleteGuru: deleteGuru, deleteQuestion: deleteQuestion, deleteQuestions: deleteQuestions, deleteResult: deleteResult, deleteResults: deleteResults, deleteSheetRows_: deleteSheetRows_, deleteStudent: deleteStudent, deleteStudents: deleteStudents, doGet: doGet, driveIdOf_: driveIdOf_, ensureSheet_: ensureSheet_, errDetail_: errDetail_, essayExams_: essayExams_, examForMurid_: examForMurid_, examId_: examId_, examList_: examList_, examMerged_: examMerged_, examToRow_: examToRow_, faseOfKelas_: faseOfKelas_, findStudent_: findStudent_, fmtHuman_: fmtHuman_, geminiCall_: geminiCall_, geminiRequest_: geminiRequest_, genToken_: genToken_, generateBlankStudentsAdmin: generateBlankStudentsAdmin, generateBlankStudents_: generateBlankStudents_, generateQuestionsAI: generateQuestionsAI, getAiModels: getAiModels, getAiStatus: getAiStatus, getAllSoal_: getAllSoal_, getArsipIsi: getArsipIsi, getBankScopes: getBankScopes, getEssayKoreksi: getEssayKoreksi, getExamResultsForAdmin: getExamResultsForAdmin, getGuruKelasAturan: getGuruKelasAturan, getGuruList: getGuruList, getGuruMode: getGuruMode, getImageFolder_: getImageFolder_, getItemAnalysis: getItemAnalysis, getKertasData: getKertasData, getKertasList: getKertasList, getLaporanMurid: getLaporanMurid, getMyAccess: getMyAccess, getNaskahSoal: getNaskahSoal, getOrCreateStart_: getOrCreateStart_, getPublicInfo: getPublicInfo, getQuestionsForAdmin: getQuestionsForAdmin, getQuestionsForStudent: getQuestionsForStudent, getSS_: getSS_, getSettingsForAdmin: getSettingsForAdmin, getSettings_: getSettings_, getSisaWaktu: getSisaWaktu, getStudentPhotos: getStudentPhotos, getStudentsForAdmin: getStudentsForAdmin, getUjianList: getUjianList, guruMapelList_: guruMapelList_, guruMatch_: guruMatch_, guruRows_: guruRows_, guruScopes_: guruScopes_, hapusArsipSoal: hapusArsipSoal, hapusSoalArsip: hapusSoalArsip, hasSubmitted_: hasSubmitted_, hash32_: hash32_, inScope_: inScope_, isAdminPw_: isAdminPw_, isAuthErr_: isAuthErr_, isCorrect_: isCorrect_, isEssay_: isEssay_, isGuruPw_: isGuruPw_, isMatch_: isMatch_, jenisAdminOnly_: jenisAdminOnly_, jenisUj_: jenisUj_, kelasNum_: kelasNum_, kertasExam_: kertasExam_, kertasRoster_: kertasRoster_, keyOf_: keyOf_, kkmVal_: kkmVal_, levelCounts_: levelCounts_, levelVal_: levelVal_, listArsipSoal: listArsipSoal, listGeminiModels_: listGeminiModels_, loginKey_: loginKey_, maksOpsi_: maksOpsi_, mapelList_: mapelList_, matchInfo_: matchInfo_, matchScope_: matchScope_, matchSplit_: matchSplit_, materiOf_: materiOf_, migrasiKeyHasil_: migrasiKeyHasil_, migrasiMapelHasil_: migrasiMapelHasil_, migrasiNamaMurid_: migrasiNamaMurid_, migrasiScopeSoal_: migrasiScopeSoal_, migrasiUsernameGuru_: migrasiUsernameGuru_, muridRows_: muridRows_, myAccess_: myAccess_, newId_: newId_, newPin_: newPin_, newStartToken: newStartToken, newStartToken_: newStartToken_, normJenis_: normJenis_, normKey_: normKey_, normName_: normName_, normSocial_: normSocial_, normalizeQuestion_: normalizeQuestion_, onOpen: onOpen, opsiList_: opsiList_, orderSoalFor_: orderSoalFor_, padL_: padL_, pakaiArsipSoal: pakaiArsipSoal, paperPrep_: paperPrep_, paperSoal_: paperSoal_, parseCred_: parseCred_, parseSel_: parseSel_, parseTime_: parseTime_, pastikanKolom_: pastikanKolom_, photoGet_: photoGet_, photoKey_: photoKey_, pinSetiapVal_: pinSetiapVal_, pinValid_: pinValid_, prosesKertas: prosesKertas, protVal_: protVal_, pubExam_: pubExam_, pwProblem_: pwProblem_, range_: range_, readTable_: readTable_, remainingSec_: remainingSec_, remedialBerhak_: remedialBerhak_, resetPasswordAdmin: resetPasswordAdmin, resetUjianBaru: resetUjianBaru, resolveImg_: resolveImg_, resolveScope_: resolveScope_, riwayatMurid_: riwayatMurid_, roleOf_: roleOf_, rowId_: rowId_, rowInScope_: rowInScope_, rowToExam_: rowToExam_, rowToSoal_: rowToSoal_, rtcAnswer: rtcAnswer, rtcBye: rtcBye, rtcExamStaff_: rtcExamStaff_, rtcIdx_: rtcIdx_, rtcK_: rtcK_, rtcList: rtcList, rtcOffer: rtcOffer, rtcPoll: rtcPoll, rtcSidOk_: rtcSidOk_, safeSettings_: safeSettings_, salinSoalBank: salinSoalBank, sampleMurid_: sampleMurid_, sampleNumberLineSvg_: sampleNumberLineSvg_, sampleSoal_: sampleSoal_, saveEssayScores: saveEssayScores, saveExam_: saveExam_, saveGeminiKey: saveGeminiKey, saveGuru: saveGuru, saveGuruKelasAturan: saveGuruKelasAturan, saveGuruMulti: saveGuruMulti, saveLogo: saveLogo, saveMapelList: saveMapelList, saveMyPhoto: saveMyPhoto, saveSettings: saveSettings, saveSingleQuestion: saveSingleQuestion, saveStudentPhoto: saveStudentPhoto, scheduleCheck_: scheduleCheck_, scopeKey_: scopeKey_, seededRnd_: seededRnd_, sessKey_: sessKey_, setGuruPassword: setGuruPassword, setStudentRooms: setStudentRooms, settingsScope_: settingsScope_, setupDatabase: setupDatabase, sheetArsip_: sheetArsip_, sheetGuru_: sheetGuru_, sheetHasil_: sheetHasil_, sheetMurid_: sheetMurid_, sheetSetting_: sheetSetting_, sheetSoal_: sheetSoal_, sheetUjian_: sheetUjian_, shuffleBy_: shuffleBy_, shuffleMatch_: shuffleMatch_, shuffleOptions_: shuffleOptions_, slug_: slug_, submitStudentExam: submitStudentExam, submittedKeys_: submittedKeys_, testGeminiKey: testGeminiKey, toStudentQuestion_: toStudentQuestion_, tokenMulaiVal_: tokenMulaiVal_, ujianKey_: ujianKey_, updateStudentName: updateStudentName, uploadImage: uploadImage, uploadQuestionsBulk: uploadQuestionsBulk, upperTypes_: upperTypes_, userBase_: userBase_, userFree_: userFree_, userNorm_: userNorm_, userValid_: userValid_, validLogo_: validLogo_, verifyAdminLogin: verifyAdminLogin, verifyLogin: verifyLogin, verifyPinProktor: verifyPinProktor, verifyStudentLogin: verifyStudentLogin, writeRows_: writeRows_, writeSettings_: writeSettings_ } };
 }
 
 /* ------------------------------ pintu masuk Deno ------------------------------ */
@@ -3642,9 +3926,9 @@ export function makeEnv() {
   const g = function (k) { try { return Deno.env.get(k) || ''; } catch (e) { return ''; } };
   const supabaseUrl = g('SUPABASE_URL'), srk = g('SUPABASE_SERVICE_ROLE_KEY');
   return {
-    createApp: createApp, supabaseUrl: supabaseUrl, migrasiKunci: g('MIGRASI_KUNCI'), setupKunci: g('KUNCI_SETUP') || g('MIGRASI_KUNCI'),
-    upload: async function (u) {
-      const r = await fetch(supabaseUrl + '/storage/v1/object/gambar/' + encodeURIComponent(u.name), { method: 'POST', headers: { Authorization: 'Bearer ' + srk, apikey: srk, 'Content-Type': u.mime, 'x-upsert': 'true' }, body: u.bytes });
+    createApp: createApp, supabaseUrl: supabaseUrl, migrasiKunci: g('MIGRASI_KUNCI'), setupKunci: g('KUNCI_SETUP') || g('MIGRASI_KUNCI'), superPw: g('SUPER_PASSWORD'),
+    upload: async function (u, tn) {
+      const r = await fetch(supabaseUrl + '/storage/v1/object/gambar/' + encodeURIComponent(tn) + '/' + encodeURIComponent(u.name), { method: 'POST', headers: { Authorization: 'Bearer ' + srk, apikey: srk, 'Content-Type': u.mime, 'x-upsert': 'true' }, body: u.bytes });
       if (!r.ok) throw new Error('Unggah gambar gagal (' + r.status + '): ' + (await r.text()).slice(0, 200));
     }
   };
