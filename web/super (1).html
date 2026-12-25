@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Super Admin - ARK CBT Asesmen</title>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f5f9;color:#0f172a}
+.wrap{max-width:980px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0}.sub{color:#64748b;font-size:13px}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:18px;margin-top:14px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}input[type=text],input[type=password]{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:15px}
+button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.b1{background:#2563eb;color:#fff}.b2{background:#e2e8f0;color:#334155}.b3{background:#fee2e2;color:#b91c1c}.b4{background:#dcfce7;color:#166534}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}th{background:#f8fafc;font-size:12px;color:#475569}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.on{background:#dcfce7;color:#166534}.off{background:#fee2e2;color:#b91c1c}
+.msg{margin-top:10px;font-weight:700;font-size:14px}.ok{color:#15803d}.er{color:#dc2626}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+.lk{font-size:12px;color:#475569;word-break:break-all}.lk a{color:#2563eb}.hide{display:none}code{background:#f1f5f9;padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Super Admin &mdash; ARK CBT Asesmen</h1>
+  <div class="card" style="margin-top:10px"><b>Tautan yang sama untuk semua sekolah</b><div class="lk" style="margin-top:4px">Murid: <a id="lkM" target="_blank"></a><br>Guru: <a id="lkG" target="_blank"></a><br>Admin: <a id="lkA" target="_blank"></a></div><div class="sub">Sekolah dikenali otomatis dari <b>username</b>: huruf jenjang (SD=C, SMP=D, SMA=E, SMK=F) + NPSN. Admin: <b>D20103622</b>; guru: D20103622<b>0001</b>; murid: D20103622<b>00001</b>.</div></div>
+  <div class="sub" style="margin-top:8px">Kelola banyak sekolah dalam satu aplikasi. Admin tiap sekolah hanya bisa melihat dan mengatur data sekolahnya sendiri.</div>
+
+  <div id="vLogin" class="card" style="max-width:420px">
+    <label for="pw">Password Super Admin</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Secret SUPER_PASSWORD di Supabase"><label style="font-weight:400;margin:6px 0 0"><input type="checkbox" class="lihat" data-t="pw"> Tampilkan password</label>
+    <div style="margin-top:10px"><button id="btnMasuk" class="b1">Masuk</button></div>
+    <div id="mLogin" class="msg er"></div>
+  </div>
+
+  <div id="vApp" class="hide">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Daftar Sekolah</b><span><button id="btnSegar" class="b2">Segarkan</button> <button id="btnKeluar" class="b2">Keluar</button></span></div>
+      <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Awalan Username</th><th>Nama Sekolah</th><th>Status</th><th>Murid</th><th>Guru</th><th>Hasil</th><th></th></tr></thead><tbody id="tb"><tr><td colspan="7">Memuat...</td></tr></tbody></table></div>
+    </div>
+    <div class="card">
+      <b id="fTitle">Tambah Sekolah Baru</b>
+      <div class="row">
+        <div><label for="fNpsn">NPSN (8 digit)</label><input id="fNpsn" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="mis. 20103622"><div class="sub">Dipakai sebagai bagian username semua pengguna sekolah ini.</div></div>
+        <div><label for="fJenjang">Jenjang</label><select id="fJenjang"><option value="SD">SD (huruf C)</option><option value="SMP">SMP (huruf D)</option><option value="SMA">SMA (huruf E)</option><option value="SMK">SMK (huruf F)</option></select><div class="sub">Username admin = huruf jenjang + NPSN.</div></div>
+        <div><label for="fNama">Nama Sekolah</label><input id="fNama" type="text" maxlength="80" autocomplete="off" placeholder="mis. SMP Negeri 1 Contoh"></div>
+      </div>
+      <div class="row">
+        <div><label for="fPw">Password Admin Sekolah <span id="fPwHint">(wajib untuk sekolah baru)</span></label><input id="fPw" type="password" autocomplete="new-password" placeholder="minimal 6 karakter"><label style="font-weight:400;margin:6px 0 0"><input type="checkbox" class="lihat" data-t="fPw"> Tampilkan password</label></div>
+        <div><label>Status</label><label style="font-weight:400"><input id="fAktif" type="checkbox" checked> Aktif (nonaktif = murid &amp; guru tidak bisa masuk)</label></div>
+      </div>
+      <div style="margin-top:12px"><button id="btnSimpan" class="b1">Simpan Sekolah</button> <button id="btnBatal" class="b2 hide">Batal Ubah</button></div>
+      <div id="mForm" class="msg"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, PW = '', EDK = '';
+  function api(fn, args) {
+    var u = String(window.CBT_API_URL || '');
+    if (!/^https:\/\//.test(u)) return Promise.reject(new Error('CBT_API_URL di config.js belum diisi.'));
+    return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ fn: fn, args: [PW].concat(args || []) }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) return j.v; throw new Error((j && j.error) || 'Kesalahan server.'); });
+  }
+  function msg(el, t, ok) { el.textContent = t || ''; el.className = 'msg ' + (ok ? 'ok' : 'er'); }
+  function tautan(kode, mode) { return new URL('./?s=' + encodeURIComponent(kode) + (mode ? '&mode=' + mode : ''), location.href).href; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  (function () { var u = new URL('./', location.href).href; $('lkM').href = $('lkM').textContent = u; $('lkG').href = $('lkG').textContent = u + '?mode=guru'; $('lkA').href = $('lkA').textContent = u + '?mode=admin'; })();
+  function muat() {
+    api('superList').then(function (v) {
+      var t = $('tb'); if (!v.sekolah.length) { t.innerHTML = '<tr><td colspan="7">Belum ada sekolah.</td></tr>'; return; }
+      t.innerHTML = v.sekolah.map(function (s) {
+        return '<tr><td><b>' + esc(s.prefix || '(belum ada NPSN)') + '</b></td><td>' + esc(s.nama) + '</td><td><span class="tag ' + (s.aktif ? 'on' : 'off') + '">' + (s.aktif ? 'Aktif' : 'Nonaktif') + '</span></td><td>' + s.murid + '</td><td>' + s.guru + '</td><td>' + s.hasil + '</td>' +
+          ''+
+          '<td style="white-space:nowrap"><button class="b2" data-e="' + esc(s.kode) + '">Ubah</button> <button class="b3" data-d="' + esc(s.kode) + '">Hapus</button></td></tr>';
+      }).join('');
+      var by = {}; v.sekolah.forEach(function (s) { by[s.kode] = s; });
+      t.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { var s = by[b.dataset.e]; $('fTitle').textContent = 'Ubah Sekolah: ' + (s.prefix || s.kode); EDK = s.kode; $('fNpsn').value = s.npsn; $('fJenjang').value = s.jenjang || 'SD'; $('fNama').value = s.nama; $('fPw').value = ''; $('fPwHint').textContent = '(kosongkan bila tidak diganti)'; $('fAktif').checked = s.aktif; $('btnBatal').classList.remove('hide'); window.scrollTo(0, document.body.scrollHeight); }; });
+      t.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () {
+        var k = b.dataset.d, c = prompt('HAPUS PERMANEN sekolah "' + k + '" beserta SELURUH datanya (murid, guru, soal, hasil)?\nKetik persis "' + k + '" untuk konfirmasi:');
+        if (c === null) return;
+        api('superDelete', [k, c]).then(function (r) { alert(r.message); muat(); }, function (e) { alert(e.message); });
+      }; });
+    }, function (e) { $('tb').innerHTML = '<tr><td colspan="7" class="er">' + esc(e.message) + '</td></tr>'; });
+  }
+  function reset() { $('fTitle').textContent = 'Tambah Sekolah Baru'; EDK = ''; $('fNpsn').value = ''; $('fNama').value = ''; $('fPw').value = ''; $('fPwHint').textContent = '(wajib untuk sekolah baru)'; $('fAktif').checked = true; $('btnBatal').classList.add('hide'); }
+  document.querySelectorAll('.lihat').forEach(function (c) { c.onchange = function () { $(c.dataset.t).type = c.checked ? 'text' : 'password'; }; });
+  $('btnMasuk').onclick = function () {
+    PW = $('pw').value; msg($('mLogin'), '');
+    api('superLogin').then(function () { try { sessionStorage.setItem('cbt_super', PW); } catch (e) { /* abaikan */ } $('vLogin').classList.add('hide'); $('vApp').classList.remove('hide'); muat(); }, function (e) { PW = ''; msg($('mLogin'), e.message); });
+  };
+  $('pw').onkeydown = function (e) { if (e.key === 'Enter') $('btnMasuk').click(); };
+  $('btnSegar').onclick = muat; $('btnBatal').onclick = reset;
+  $('btnKeluar').onclick = function () { try { sessionStorage.removeItem('cbt_super'); } catch (e) { /* abaikan */ } location.reload(); };
+  $('btnSimpan').onclick = function () {
+    msg($('mForm'), 'Menyimpan...', true);
+    api('superSave', [{ kode: EDK, npsn: $('fNpsn').value, jenjang: $('fJenjang').value, nama: $('fNama').value, adminPassword: $('fPw').value, aktif: $('fAktif').checked }]).then(function (r) { msg($('mForm'), r.message, r.ok); if (r.ok) { reset(); muat(); } }, function (e) { msg($('mForm'), e.message); });
+  };
+  try { var sv = sessionStorage.getItem('cbt_super'); if (sv) { $('pw').value = sv; $('btnMasuk').click(); } } catch (e) { /* abaikan */ }
+})();
+</script>
+</body>
+</html>
